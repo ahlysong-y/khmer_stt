@@ -733,38 +733,96 @@
     throw lastErr || new Error("មិនអាចភ្ជាប់ទៅកាន់ Backend Server បានទេ។");
   }
 
+  function extractJsonArray(text){
+    try {
+      var clean = text.trim();
+      if(clean.startsWith("```")){
+        clean = clean.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+      }
+      return JSON.parse(clean);
+    } catch(e){
+      var match = text.match(/\[[\s\S]*\]/);
+      if(match){
+        return JSON.parse(match[0]);
+      }
+      throw e;
+    }
+  }
+
   /* Transcribe using Google Gemini */
   async function transcribeViaGemini(file){
     if(!config.apiKey) throw new Error("សូមបញ្ចូល Google Gemini API Key ក្នុងការកំណត់ (Settings)");
     var b64 = await fileToBase64(file);
     var mime = file.type || "audio/mp3";
 
-    var prompt = "អ្នកជាអ្នកជំនាញបម្លែងសំឡេងភាសាខ្មែរទៅជាអក្សរ (Khmer Speech-to-Text Transcriber)។ " +
-      "សូមស្តាប់សំឡេងនេះទាំងអស់ពីដើមដល់ចប់ ហើយបម្លែងគ្រប់ពាក្យដែលបាននិយាយទាំងអស់ដោយមិនកាត់ ឬសង្ខេបឡើយ។ " +
-      "សូមផ្តល់លទ្ធផលជាទម្រង់ JSON Array សុទ្ធសាធ (JSON Only) ដូចទម្រង់ខាងក្រោម៖\n" +
-      '[{"start": 0.0, "end": 4.5, "speaker": 1, "text": "អក្សរខ្មែរ..."}, {"start": 4.5, "end": 10.2, "speaker": 1, "text": "អក្សរខ្មែរ..."}]';
+    var prompt = "You are an expert Khmer speech-to-text transcriber.\n" +
+      "Task: Listen to the entire attached audio from start to end. Transcribe all spoken Khmer sentences word-for-word without skipping or summarizing.\n" +
+      "Requirement: Return ONLY a valid JSON array of objects. Each object must have:\n" +
+      "- 'start': float (start time in seconds)\n" +
+      "- 'end': float (end time in seconds)\n" +
+      "- 'speaker': integer (1, 2, etc.)\n" +
+      "- 'text': string (the Khmer transcript)\n\n" +
+      'Example JSON: [{"start": 0.0, "end": 4.5, "speaker": 1, "text": "សូមស្វាគមន៍..."}, {"start": 4.5, "end": 10.0, "speaker": 1, "text": "ថ្ងៃនេះ..."}]';
 
-    var r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(config.apiKey), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{
-          parts: [
-            { inlineData: { mimeType: mime, data: b64 } },
-            { text: prompt }
-          ]
-        }],
-        generationConfig: { responseMimeType: "application/json" }
-      })
-    });
+    var candidateModels = [
+      "gemini-2.5-flash",
+      "gemini-1.5-flash",
+      "gemini-2.0-flash-exp",
+      "gemini-1.5-pro",
+      "gemini-2.5-pro",
+      "gemini-3.6-flash"
+    ];
 
-    if(!r.ok) throw new Error("Gemini API Error: " + (await r.text()));
-    var data = await r.json();
-    var textJson = data.candidates[0].content.parts[0].text;
-    var parsed = JSON.parse(textJson);
-    return parsed.map(function(s){
-      return { s: Number(s.start || 0), e: Number(s.end || 0), spk: Number(s.speaker || 1), t: s.text || "" };
-    });
+    var lastErr = null;
+    for(var modelName of candidateModels){
+      try {
+        var url = "https://generativelanguage.googleapis.com/v1beta/models/" + modelName + ":generateContent?key=" + encodeURIComponent(config.apiKey);
+        var r = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { inlineData: { mimeType: mime, data: b64 } },
+                { text: prompt }
+              ]
+            }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              temperature: 0.1
+            }
+          })
+        });
+
+        if(r.ok){
+          var data = await r.json();
+          var textJson = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+          if(!textJson) throw new Error("Gemini returned empty response.");
+          var parsed = extractJsonArray(textJson);
+          return parsed.map(function(s){
+            return {
+              s: Number(s.start !== undefined ? s.start : (s.s || 0)),
+              e: Number(s.end !== undefined ? s.end : (s.e || 0)),
+              spk: Number(s.speaker || s.spk || 1),
+              t: String(s.text || s.t || "")
+            };
+          });
+        } else {
+          var errData = await r.json().catch(function(){ return { error: { message: r.statusText } }; });
+          var msg = errData.error ? errData.error.message : r.statusText;
+          lastErr = new Error("Gemini (" + modelName + "): " + msg);
+          if(r.status !== 404 && !msg.includes("not found") && !msg.includes("no longer available")){
+            throw lastErr;
+          }
+        }
+      } catch(e){
+        lastErr = e;
+        if(e.message && !e.message.includes("404") && !e.message.includes("not found") && !e.message.includes("no longer available")){
+          throw e;
+        }
+      }
+    }
+    throw lastErr || new Error("Gemini API Error: Could not connect to Gemini models.");
   }
 
   /* Transcribe using ElevenLabs Scribe */
