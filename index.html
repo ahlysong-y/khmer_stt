@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ស្តាប់ខ្មែរ · Khmer Speech-to-Text</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --text:#2C2C2B; --text2:#7D7A75; --canvas:#FFFFFF; --soft:#F9F8F7;
+    --surface2:#F0EFED; --border:#E6E5E3;
+    --blue:#2783DE; --blue-soft:#E5F2FC;
+    --green:#46A171; --green-soft:#E8F1EC;
+    --orange:#D5803B; --orange-soft:#FBEBDE;
+    --red:#E56458; --red-soft:#FCE9E7;
+    --radius:8px; --radius-lg:12px;
+    --shadow:0 1px 2px rgba(0,0,0,.05), 0 4px 12px rgba(0,0,0,.04);
+    --font:"Kantumruy Pro","Noto Sans Khmer","Khmer OS Battambang",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--font); font-size:16px; line-height:1.6;
+    color:var(--text); background:var(--canvas);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:0 24px}
+  a{color:inherit}
+  button{font-family:inherit}
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky;top:0;z-index:40;background:rgba(255,255,255,.9);
+    backdrop-filter:saturate(150%) blur(10px);border-bottom:1px solid var(--border);
+  }
+  .nav{display:flex;align-items:center;gap:16px;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
+  .logo .mark{
+    width:30px;height:30px;border-radius:9px;background:var(--blue);
+    display:grid;place-items:center;flex:0 0 auto;
+  }
+  .logo .mark svg{display:block}
+  .nav .spacer{flex:1}
+  .nav-links{display:flex;gap:4px}
+  .nav-links a{
+    padding:8px 12px;border-radius:var(--radius);text-decoration:none;
+    color:var(--text2);font-size:15px;font-weight:500;
+  }
+  .nav-links a:hover{background:var(--soft);color:var(--text)}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:44px;padding:10px 18px;border-radius:var(--radius);
+    border:1px solid var(--border);background:var(--canvas);color:var(--text);
+    font-size:15px;font-weight:600;cursor:pointer;transition:.15s;
+  }
+  .btn:hover{background:var(--soft)}
+  .btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn-primary:hover{background:#1f6fbe}
+  .btn-sm{min-height:36px;padding:6px 12px;font-size:14px;font-weight:500}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+
+  /* ---------- hero ---------- */
+  .hero{padding:64px 0 32px;text-align:center}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;padding:6px 14px;
+    border-radius:999px;background:var(--blue-soft);color:#1a6cba;
+    font-size:13px;font-weight:600;margin-bottom:20px;
+  }
+  h1{
+    font-size:clamp(30px,5vw,46px);line-height:1.3;margin:0 0 16px;
+    letter-spacing:-.02em;font-weight:700;
+  }
+  .hero p.sub{
+    max-width:640px;margin:0 auto;color:var(--text2);font-size:17px;
+  }
+  .stats{display:flex;flex-wrap:wrap;justify-content:center;gap:32px;margin-top:32px}
+  .stat b{display:block;font-size:22px;letter-spacing:-.01em}
+  .stat span{font-size:13px;color:var(--text2)}
+
+  /* ---------- app card ---------- */
+  section{padding:32px 0}
+  .card{
+    border:1px solid var(--border);border-radius:var(--radius-lg);
+    background:var(--canvas);box-shadow:var(--shadow);overflow:hidden;
+  }
+  .card-head{
+    display:flex;align-items:center;gap:12px;padding:16px 24px;
+    border-bottom:1px solid var(--border);background:var(--soft);
+  }
+  .card-head h2{margin:0;font-size:17px;font-weight:600}
+  .card-head .spacer{flex:1}
+  .card-body{padding:24px}
+
+  .drop{
+    border:1.5px dashed var(--border);border-radius:var(--radius-lg);
+    background:var(--soft);padding:44px 24px;text-align:center;transition:.15s;
+  }
+  .drop.over{border-color:var(--blue);background:var(--blue-soft)}
+  .drop .icon{
+    width:52px;height:52px;border-radius:14px;background:var(--blue-soft);
+    display:grid;place-items:center;margin:0 auto 16px;
+  }
+  .drop h3{margin:0 0 6px;font-size:17px;font-weight:600}
+  .drop p{margin:0 0 20px;color:var(--text2);font-size:14px}
+  .drop-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+  .opts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+  .chip{
+    display:inline-flex;align-items:center;gap:8px;padding:9px 14px;
+    border:1px solid var(--border);border-radius:999px;background:var(--canvas);
+    font-size:14px;cursor:pointer;user-select:none;color:var(--text2);
+  }
+  .chip input{accent-color:var(--blue);margin:0;width:15px;height:15px}
+  .chip.on{background:var(--blue-soft);border-color:#bcdcf7;color:#1a6cba;font-weight:500}
+  select{
+    font-family:inherit;font-size:14px;padding:9px 12px;border-radius:999px;
+    border:1px solid var(--border);background:var(--canvas);color:var(--text);cursor:pointer;
+  }
+
+  /* file row */
+  .filerow{display:none;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--soft);margin-bottom:16px}
+  .filerow.show{display:flex}
+  .filerow .fi{width:38px;height:38px;border-radius:10px;background:var(--blue-soft);display:grid;place-items:center;flex:0 0 auto}
+  .filerow .meta{min-width:0;flex:1}
+  .filerow .meta b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .filerow .meta span{font-size:13px;color:var(--text2)}
+
+  /* progress */
+  .progress{display:none;margin-top:4px}
+  .progress.show{display:block}
+  .bar{height:6px;border-radius:999px;background:var(--surface2);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:999px;transition:width .4s ease}
+  .steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .step{
+    display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);
+    padding:7px 12px;border-radius:999px;background:var(--soft);border:1px solid var(--border);
+  }
+  .step.done{background:var(--green-soft);border-color:#cfe4d8;color:#2e7a52;font-weight:500}
+  .step.active{background:var(--blue-soft);border-color:#bcdcf7;color:#1a6cba;font-weight:500}
+  .step .dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:0 0 auto}
+
+  /* ---------- result ---------- */
+  #result{display:none}
+  #result.show{display:block}
+  .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--soft)}
+  .search{position:relative;flex:1;min-width:190px}
+  .search input{
+    width:100%;font-family:inherit;font-size:14px;padding:9px 12px 9px 34px;
+    border:1px solid var(--border);border-radius:var(--radius);background:var(--canvas);color:var(--text);
+  }
+  .search input:focus{outline:2px solid var(--blue);outline-offset:-1px;border-color:var(--blue)}
+  .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.45}
+
+  audio{width:100%;margin-bottom:4px}
+  .seg{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--border)}
+  .seg:last-child{border-bottom:0}
+  .seg .side{width:112px;flex:0 0 auto}
+  .ts{
+    font:500 13px/1.4 Menlo,Consolas,monospace;color:var(--blue);
+    background:var(--blue-soft);border:0;border-radius:6px;padding:3px 8px;cursor:pointer;
+  }
+  .ts:hover{background:#d3e9fb}
+  .spk{display:block;margin-top:7px;font-size:12px;font-weight:600;color:var(--text2)}
+  .spk i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  .txt{flex:1;font-size:16px;line-height:1.75;outline:none;border-radius:6px;padding:2px 6px;margin:-2px -6px}
+  .txt:focus{background:var(--blue-soft);box-shadow:inset 0 0 0 1px #bcdcf7}
+  .txt mark{background:#fdf0c8;color:inherit;border-radius:3px}
+  .lowconf{border-bottom:2px dotted var(--orange);cursor:help}
+
+  .note{
+    display:flex;gap:12px;padding:14px 16px;border-radius:var(--radius);
+    background:var(--orange-soft);border:1px solid #f2d8bd;font-size:14px;color:#8a5424;
+  }
+  .note.blue{background:var(--blue-soft);border-color:#bcdcf7;color:#1a5f9e}
+
+  /* ---------- features ---------- */
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(3,1fr)}
+  .feat{border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px}
+  .feat .fi2{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;margin-bottom:14px}
+  .feat h3{margin:0 0 6px;font-size:16px;font-weight:600}
+  .feat p{margin:0;font-size:14px;color:var(--text2);line-height:1.65}
+  h2.sec{font-size:26px;margin:0 0 8px;letter-spacing:-.015em}
+  p.seclead{margin:0 0 28px;color:var(--text2);max-width:620px}
+
+  table.px{width:100%;border-collapse:collapse;font-size:15px}
+  table.px th,table.px td{text-align:start;padding:14px 16px;border-bottom:1px solid var(--border)}
+  table.px th{font-size:13px;font-weight:600;color:var(--text2);background:var(--soft)}
+  table.px td b{font-weight:600}
+  .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--green-soft);color:#2e7a52}
+
+  footer{border-top:1px solid var(--border);background:var(--soft);margin-top:48px;padding:32px 0;color:var(--text2);font-size:14px}
+  .fnav{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+  .fnav .spacer{flex:1}
+
+  @media (max-width:820px){
+    .grid{grid-template-columns:1fr}
+    .nav-links{display:none}
+    .wrap{padding:0 18px}
+    .hero{padding:44px 0 24px}
+    .card-body,.toolbar{padding-left:18px;padding-right:18px}
+    .seg{flex-direction:column;gap:6px}
+    .seg .side{width:auto;display:flex;align-items:center;gap:12px}
+    .spk{margin-top:0}
+    .tablewrap{overflow-x:auto}
+    .filerow{flex-wrap:wrap}
+    .filerow .meta{flex:1 1 100%;order:1}
+    .filerow .fi{order:0}
+    .filerow .btn{flex:1 1 auto;order:2}
+    .search{flex:1 1 100%}
+    .toolbar .btn-sm{flex:1 1 auto}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="logo">
+      <span class="mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="6" width="2" height="4" rx="1" fill="#fff"/><rect x="4.5" y="3" width="2" height="10" rx="1" fill="#fff"/><rect x="8" y="5" width="2" height="6" rx="1" fill="#fff"/><rect x="11.5" y="1.5" width="2" height="13" rx="1" fill="#fff"/></svg>
+      </span>
+      ស្តាប់ខ្មែរ
+    </div>
+    <div class="spacer"></div>
+    <nav class="nav-links">
+      <a href="#app">សាកល្បង</a>
+      <a href="#features">មុខងារ</a>
+      <a href="#pricing">តម្លៃ</a>
+    </nav>
+    <button class="btn btn-primary btn-sm" onclick="document.getElementById('app').scrollIntoView({behavior:'smooth'})">ចាប់ផ្តើមឥតគិតថ្លៃ</button>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <span class="pill">🇰🇭 ម៉ូដែលបង្កើតឡើងសម្រាប់ភាសាខ្មែរតែមួយ</span>
+    <h1>បម្លែងសំឡេងខ្មែរទៅជាអក្សរ<br>ទោះបីសំឡេងមិនច្បាស់</h1>
+    <p class="sub">ដាក់ឯកសារសំឡេង ឬថតផ្ទាល់ រួចទទួលបានអក្សរខ្មែរជាមួយ timestamp ក្នុងរយៈពេលប៉ុន្មាននាទី។ ធន់នឹងសំឡេងរំខាន ការហៅទូរស័ព្ទ និងសូរតំបន់។</p>
+    <div class="stats">
+      <div class="stat"><b>CER &lt; 10%</b><span>លើសំឡេងច្បាស់</span></div>
+      <div class="stat"><b>150+ ម៉ោង</b><span>សំឡេងខ្មែរបង្វឹក</span></div>
+      <div class="stat"><b>~2 នាទី</b><span>ក្នុង 1 ម៉ោងសំឡេង</span></div>
+    </div>
+  </div>
+
+  <!-- ============ APP ============ -->
+  <section id="app">
+    <div class="wrap">
+      <div class="card">
+        <div class="card-head">
+          <h2>បម្លែងសំឡេង</h2>
+          <div class="spacer"></div>
+          <span style="font-size:13px;color:var(--text2)">ឯកសារសាកល្បង ដល់ 30 នាទី</span>
+        </div>
+        <div class="card-body">
+
+          <div class="filerow" id="filerow">
+            <span class="fi" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2v9.5M9 2l3 1v8.5M4 8v4M14 8v4" stroke="#2783DE" stroke-width="1.6" stroke-linecap="round"/><circle cx="7" cy="13" r="2" stroke="#2783DE" stroke-width="1.6"/></svg>
+            </span>
+            <div class="meta"><b id="fname">—</b><span id="fmeta">—</span></div>
+            <button class="btn btn-sm" id="clearBtn">ដកចេញ</button>
+            <button class="btn btn-primary btn-sm" id="runBtn">បម្លែងឥឡូវ</button>
+          </div>
+
+          <div class="drop" id="drop">
+            <span class="icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0l-4 4m4-4l4 4" stroke="#2783DE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3" stroke="#2783DE" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <h3>អូសឯកសារសំឡេងមកដាក់ទីនេះ</h3>
+            <p>គាំទ្រ MP3, WAV, M4A, MP4, OGG</p>
+            <div class="drop-actions">
+              <button class="btn btn-primary" id="pickBtn">ជ្រើសឯកសារ</button>
+              <button class="btn" id="recBtn">🎙️ ថតសំឡេងផ្ទាល់</button>
+              <button class="btn" id="demoBtn">មើលឧទាហរណ៍</button>
+            </div>
+            <input type="file" id="file" accept="audio/*,video/*" hidden>
+          </div>
+
+          <div class="opts">
+            <label class="chip on"><input type="checkbox" id="optDenoise" checked> កាត់សំឡេងរំខាន</label>
+            <label class="chip on"><input type="checkbox" id="optLLM" checked> កែពាក្យតាមបរិបទ (AI)</label>
+            <label class="chip"><input type="checkbox" id="optSpk"> បែងចែកអ្នកនិយាយ</label>
+            <select id="model" aria-label="ជ្រើសម៉ូដែល">
+              <option value="std">ម៉ូដែលស្តង់ដារ · លឿន</option>
+              <option value="hq" selected>ម៉ូដែលគុណភាពខ្ពស់ · ធន់នឹងសំឡេងមិនច្បាស់</option>
+              <option value="tel">ម៉ូដែលទូរស័ព្ទ · 8kHz</option>
+            </select>
+          </div>
+
+          <div class="progress" id="progress" style="margin-top:22px">
+            <div class="bar"><i id="barfill"></i></div>
+            <div class="steps" id="steps"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- result -->
+      <div class="card" id="result" style="margin-top:20px">
+        <div class="toolbar">
+          <div class="search">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="#2C2C2B" stroke-width="1.6"/><path d="M10.5 10.5L14 14" stroke="#2C2C2B" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <input id="q" type="search" placeholder="ស្វែងរកក្នុងអក្សរ…" aria-label="ស្វែងរកក្នុងអក្សរ">
+          </div>
+          <button class="btn btn-sm" data-export="txt">TXT</button>
+          <button class="btn btn-sm" data-export="srt">SRT</button>
+          <button class="btn btn-sm" data-export="vtt">VTT</button>
+          <button class="btn btn-sm" id="copyBtn">ចម្លងទាំងអស់</button>
+        </div>
+        <div class="card-body">
+          <audio id="player" controls></audio>
+          <div class="note" style="margin:14px 0 20px">
+            <span aria-hidden="true">✏️</span>
+            <div>ពាក្យដែលមាន <span class="lowconf">បន្ទាត់ចុច</span> គឺជាពាក្យដែលម៉ូដែលមិនច្បាស់ — ចុចលើអក្សរដើម្បីកែដោយផ្ទាល់ រួចចុច timestamp ដើម្បីស្តាប់ឡើងវិញ។</div>
+          </div>
+          <div id="segs"></div>
+        </div>
+      </div>
+
+      <div class="note blue" style="margin-top:20px">
+        <span aria-hidden="true">ℹ️</span>
+        <div><b>អំពី prototype នេះ៖</b> ផ្នែក upload, ថតសំឡេង, កែអក្សរ, ស្វែងរក និង export គឺដំណើរការពិត។ ការបម្លែងសំឡេងបង្ហាញជាឧទាហរណ៍ — ភ្ជាប់ <code>POST /api/transcribe</code> ទៅ backend របស់អ្នក (ឬ ASR API) ដើម្បីដំណើរការពេញលេញ។</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FEATURES ============ -->
+  <section id="features">
+    <div class="wrap">
+      <h2 class="sec">រចនាឡើងសម្រាប់សំឡេងខ្មែរពិតប្រាកដ</h2>
+      <p class="seclead">មិនមែនម៉ូដែលពហុភាសាទូទៅទេ — pipeline ទាំងមូលធ្វើឡើងសម្រាប់ភាសាខ្មែរ ចាប់ពីការសម្អាតសំឡេង ដល់ការកាត់ពាក្យខ្មែរ។</p>
+      <div class="grid">
+        <div class="feat">
+          <span class="fi2" style="background:var(--blue-soft)">🔊</span>
+          <h3>ធន់នឹងសំឡេងមិនច្បាស់</h3>
+          <p>បង្វឹកជាមួយសំឡេងរំខានពិត — ផ្សារ ម៉ូតូ កង្ហារ ភ្លៀង — និង codec ទូរស័ព្ទ 8kHz ដើម្បីឱ្យអានបានទោះសំឡេងអន់។</p>
+        </div>
+        <div class="feat">
+          <span class="fi2" style="background:var(--green-soft)">🇰🇭</span>
+          <h3>ខ្មែរតែមួយ</h3>
+          <p>Unicode normalization, ដក ZWSP លើស និងកាត់ពាក្យខ្មែរដោយស្វ័យប្រវត្តិ ដើម្បីឱ្យស្វែងរក និងរាប់ពាក្យបានត្រឹមត្រូវ។</p>
+        </div>
+        <div class="feat">
+          <span class="fi2" style="background:var(--orange-soft)">🧠</span>
+          <h3>កែពាក្យតាមបរិបទ</h3>
+          <p>ដំណាក់កាល AI បន្ទាប់ពី ASR កែពាក្យសូរដូចគ្នា និងពាក្យបច្ចេកទេស ដោយរក្សាអត្ថន័យដើម។</p>
+        </div>
+        <div class="feat">
+          <span class="fi2" style="background:var(--surface2)">⏱️</span>
+          <h3>Timestamp និង Editor</h3>
+          <p>ចុច timestamp ដើម្បីស្តាប់ឡើងវិញ កែពាក្យផ្ទាល់ក្នុងកម្មវិធី រួច export ជា SRT/VTT សម្រាប់ចម្រៀកអក្សរ។</p>
+        </div>
+        <div class="feat">
+          <span class="fi2" style="background:var(--blue-soft)">👥</span>
+          <h3>បែងចែកអ្នកនិយាយ</h3>
+          <p>សម្គាល់អ្នកនិយាយច្រើននាក់ក្នុងការប្រជុំ ឬសម្ភាសន៍ ដើម្បីអានកំណត់ហេតុបានងាយ។</p>
+        </div>
+        <div class="feat">
+          <span class="fi2" style="background:var(--green-soft)">🔒</span>
+          <h3>ឯកជនភាព</h3>
+          <p>លុបឯកសារសំឡេងស្វ័យប្រវត្តិក្រោយ 30 ថ្ងៃ ឬដំណើរការលើ server ខ្លួនឯងសម្រាប់អង្គភាពរដ្ឋ។</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRICING ============ -->
+  <section id="pricing">
+    <div class="wrap">
+      <h2 class="sec">តម្លៃសម្រាប់ទីផ្សារកម្ពុជា</h2>
+      <p class="seclead">បង់ប្រាក់តាម KHQR, Wing ឬ ABA។ គិតតាមម៉ោងសំឡេងដែលបានប្រើ។</p>
+      <div class="card tablewrap">
+        <table class="px">
+          <thead><tr><th>គម្រោង</th><th>ម៉ោងសំឡេង/ខែ</th><th>មុខងារ</th><th>តម្លៃ</th></tr></thead>
+          <tbody>
+            <tr><td><b>ឥតគិតថ្លៃ</b></td><td>30 នាទី</td><td>បម្លែង + export TXT</td><td>$0</td></tr>
+            <tr><td><b>ផ្ទាល់ខ្លួន</b></td><td>10 ម៉ោង</td><td>+ SRT/VTT/DOCX, editor, ស្វែងរក</td><td>$9</td></tr>
+            <tr><td><b>ក្រុមការងារ</b> <span class="tag">ពេញនិយម</span></td><td>50 ម៉ោង</td><td>+ បែងចែកអ្នកនិយាយ, សង្ខេប AI, 5 អ្នកប្រើ</td><td>$39</td></tr>
+            <tr><td><b>អង្គភាព</b></td><td>គ្មានកំណត់</td><td>+ API, self-hosted, SLA</td><td>ទំនាក់ទំនង</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap fnav">
+    <span>© 2026 ស្តាប់ខ្មែរ · Khmer Speech-to-Text</span>
+    <span class="spacer"></span>
+    <a href="#app" style="text-decoration:none">សាកល្បង</a>
+    <a href="#pricing" style="text-decoration:none">តម្លៃ</a>
+    <a href="#features" style="text-decoration:none">មុខងារ</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(s){ return document.querySelector(s); };
+
+  /* ---------- demo transcript (replace with API response) ---------- */
+  var DEMO = [
+    {s:0.0,  e:5.4,  spk:1, t:"សូមស្វាគមន៍មកកាន់កិច្ចប្រជុំប្រចាំសប្ដាហ៍របស់ក្រុមការងារយើង។"},
+    {s:5.4,  e:12.8, spk:1, t:"ថ្ងៃនេះយើងនឹងពិភាក្សាអំពីវឌ្ឍនភាពនៃ<span class=\"lowconf\" title=\"ទំនុកចិត្តទាប៖ 61%\">គម្រោងទី៣</span> និងបញ្ហាដែលកើតឡើងសប្ដាហ៍មុន។"},
+    {s:12.8, e:19.2, spk:2, t:"បាទ ខ្ញុំសូមរាយការណ៍ថា ការប្រមូលទិន្នន័យបានសម្រេច ៧០ ភាគរយហើយ។"},
+    {s:19.2, e:26.5, spk:2, t:"ប៉ុន្តែយើងជួបការលំបាកខ្លះ ព្រោះសំឡេងខ្លះថតនៅ<span class=\"lowconf\" title=\"ទំនុកចិត្តទាប៖ 54%\">ខេត្តបាត់ដំបង</span> មានសំឡេងរំខានច្រើន។"},
+    {s:26.5, e:33.0, spk:1, t:"អញ្ចឹងយើងត្រូវបន្ថែមជំហានសម្អាតសំឡេងមុននឹងបញ្ជូនទៅម៉ូដែល។"},
+    {s:33.0, e:41.6, spk:3, t:"ខ្ញុំគិតថាយើងគួរប្រមូលសំឡេងបន្ថែមពីតំបន់ផ្សេងទៀតផង ដើម្បីឱ្យម៉ូដែលស្គាល់សូរច្រើនប្រភេទ។"},
+    {s:41.6, e:47.9, spk:1, t:"ល្អ។ សូមកំណត់ជាកិច្ចការសម្រាប់សប្ដាហ៍ក្រោយ រួចយើងវាស់លទ្ធផលឡើងវិញ។"}
+  ];
+  var SPK_COLORS = {1:"#2783DE",2:"#46A171",3:"#D5803B",4:"#BF8EDA"};
+
+  var segs = [], objectUrl = null, blobFile = null;
+
+  /* ---------- helpers ---------- */
+  function fmt(sec, comma){
+    var ms = Math.floor((sec % 1) * 1000);
+    var t = Math.floor(sec);
+    var h = Math.floor(t/3600), m = Math.floor((t%3600)/60), s = t%60;
+    var p = function(n,w){ return String(n).padStart(w||2,"0"); };
+    return p(h)+":"+p(m)+":"+p(s)+(comma?",":".")+p(ms,3);
+  }
+  function mmss(sec){
+    var t = Math.floor(sec);
+    return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");
+  }
+  function human(bytes){
+    if(!bytes) return "";
+    var u = ["B","KB","MB","GB"], i = 0, n = bytes;
+    while(n >= 1024 && i < u.length-1){ n /= 1024; i++; }
+    return n.toFixed(n < 10 && i > 0 ? 1 : 0)+" "+u[i];
+  }
+  function download(name, text){
+    var b = new Blob([text], {type:"text/plain;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(b); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  /* ---------- file input ---------- */
+  var drop = $("#drop"), fileInput = $("#file");
+  $("#pickBtn").onclick = function(){ fileInput.click(); };
+  fileInput.onchange = function(e){ if(e.target.files[0]) setFile(e.target.files[0]); };
+
+  ["dragenter","dragover"].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add("over"); });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("over"); });
+  });
+  drop.addEventListener("drop", function(e){
+    var f = e.dataTransfer && e.dataTransfer.files[0];
+    if(f) setFile(f);
+  });
+
+  function setFile(f, label){
+    blobFile = f;
+    if(objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = URL.createObjectURL(f);
+    $("#player").src = objectUrl;
+    $("#fname").textContent = label || f.name || "recording.webm";
+    $("#fmeta").textContent = [human(f.size), (f.type||"audio").split("/")[1]].filter(Boolean).join(" · ");
+    $("#filerow").classList.add("show");
+    drop.style.display = "none";
+  }
+  $("#clearBtn").onclick = function(){
+    blobFile = null; fileInput.value = "";
+    $("#filerow").classList.remove("show");
+    drop.style.display = "";
+    $("#result").classList.remove("show");
+    $("#progress").classList.remove("show");
+  };
+
+  /* ---------- recording ---------- */
+  var rec = null, chunks = [], recTimer = null, recSec = 0;
+  var recBtn = $("#recBtn");
+  recBtn.onclick = function(){
+    if(rec && rec.state === "recording"){ rec.stop(); return; }
+    if(!navigator.mediaDevices || !window.MediaRecorder){
+      alert("Browser នេះមិនគាំទ្រការថតសំឡេងទេ។"); return;
+    }
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      chunks = []; recSec = 0;
+      rec = new MediaRecorder(stream);
+      rec.ondataavailable = function(e){ if(e.data.size) chunks.push(e.data); };
+      rec.onstop = function(){
+        clearInterval(recTimer);
+        stream.getTracks().forEach(function(t){ t.stop(); });
+        recBtn.textContent = "🎙️ ថតសំឡេងផ្ទាល់";
+        var blob = new Blob(chunks, {type:"audio/webm"});
+        setFile(blob, "ការថតសំឡេង-"+mmss(recSec)+".webm");
+      };
+      rec.start();
+      recTimer = setInterval(function(){
+        recSec++; recBtn.textContent = "⏹ បញ្ឈប់ · "+mmss(recSec);
+      }, 1000);
+      recBtn.textContent = "⏹ បញ្ឈប់ · 00:00";
+    }).catch(function(){ alert("មិនអាចចូលប្រើមីក្រូហ្វូនបានទេ។"); });
+  };
+
+  /* ---------- pipeline ---------- */
+  var STEPS = [
+    "បញ្ជូនឯកសារ",
+    "សម្អាតសំឡេង + VAD",
+    "បម្លែងដោយម៉ូដែលខ្មែរ",
+    "កែពាក្យតាមបរិបទ",
+    "រៀបចំ timestamp"
+  ];
+  function renderSteps(active){
+    $("#steps").innerHTML = STEPS.map(function(s,i){
+      var cls = i < active ? "done" : (i === active ? "active" : "");
+      return '<span class="step '+cls+'"><i class="dot"></i>'+s+'</span>';
+    }).join("");
+  }
+
+  function run(){
+    $("#result").classList.remove("show");
+    $("#progress").classList.add("show");
+    $("#runBtn").disabled = true;
+    var i = 0;
+    renderSteps(0); $("#barfill").style.width = "6%";
+    var iv = setInterval(function(){
+      i++;
+      if(i >= STEPS.length){
+        clearInterval(iv);
+        renderSteps(STEPS.length);
+        $("#barfill").style.width = "100%";
+        $("#runBtn").disabled = false;
+        segs = DEMO.map(function(x){ return Object.assign({}, x); });
+        renderSegs();
+        $("#result").classList.add("show");
+        $("#result").scrollIntoView({behavior:"smooth", block:"start"});
+        return;
+      }
+      renderSteps(i);
+      $("#barfill").style.width = Math.round(i / STEPS.length * 100)+"%";
+    }, 750);
+  }
+  $("#runBtn").onclick = run;
+  $("#demoBtn").onclick = function(){
+    $("#fname").textContent = "ការប្រជុំក្រុមការងារ.mp3";
+    $("#fmeta").textContent = "4.2 MB · mp3 · 00:47";
+    $("#filerow").classList.add("show");
+    drop.style.display = "none";
+    run();
+  };
+
+  /* ---------- transcript ---------- */
+  function renderSegs(){
+    var showSpk = $("#optSpk").checked;
+    $("#segs").innerHTML = segs.map(function(x, i){
+      var spk = showSpk
+        ? '<span class="spk"><i style="background:'+(SPK_COLORS[x.spk]||"#7D7A75")+'"></i>អ្នកនិយាយ '+x.spk+'</span>'
+        : "";
+      return '<div class="seg"><div class="side">'+
+             '<button class="ts" data-t="'+x.s+'">'+mmss(x.s)+'</button>'+spk+
+             '</div><div class="txt" contenteditable="true" data-i="'+i+'">'+x.t+'</div></div>';
+    }).join("");
+  }
+  $("#optSpk").onchange = function(){ if(segs.length) renderSegs(); };
+
+  $("#segs").addEventListener("click", function(e){
+    var b = e.target.closest(".ts");
+    if(!b) return;
+    var p = $("#player");
+    p.currentTime = parseFloat(b.dataset.t);
+    if(p.src) p.play().catch(function(){});
+  });
+  $("#segs").addEventListener("input", function(e){
+    var el = e.target.closest(".txt");
+    if(el) segs[+el.dataset.i].t = el.innerHTML;
+  });
+
+  /* ---------- search ---------- */
+  $("#q").addEventListener("input", function(e){
+    var q = e.target.value.trim();
+    renderSegs();
+    if(!q) return;
+    document.querySelectorAll("#segs .txt").forEach(function(el){
+      el.innerHTML = el.innerHTML.split(q).join('<mark>'+q+'</mark>');
+    });
+  });
+
+  /* ---------- export ---------- */
+  function plain(html){
+    var d = document.createElement("div");
+    d.innerHTML = html;
+    return (d.textContent || "").replace(/\s+/g, " ").trim();
+  }
+  document.querySelectorAll("[data-export]").forEach(function(btn){
+    btn.onclick = function(){
+      if(!segs.length) return;
+      var kind = btn.dataset.export, out = "";
+      if(kind === "txt"){
+        out = segs.map(function(x){
+          return "["+mmss(x.s)+"] "+($("#optSpk").checked ? "អ្នកនិយាយ "+x.spk+": " : "")+plain(x.t);
+        }).join("\n\n");
+      } else if(kind === "srt"){
+        out = segs.map(function(x, i){
+          return (i+1)+"\n"+fmt(x.s,true)+" --> "+fmt(x.e,true)+"\n"+plain(x.t)+"\n";
+        }).join("\n");
+      } else {
+        out = "WEBVTT\n\n"+segs.map(function(x){
+          return fmt(x.s)+" --> "+fmt(x.e)+"\n"+plain(x.t)+"\n";
+        }).join("\n");
+      }
+      download("transcript-khmer."+kind, out);
+    };
+  });
+  $("#copyBtn").onclick = function(){
+    if(!segs.length) return;
+    var text = segs.map(function(x){ return plain(x.t); }).join("\n");
+    var done = function(){
+      var b = $("#copyBtn"); b.textContent = "✓ ចម្លងរួច";
+      setTimeout(function(){ b.textContent = "ចម្លងទាំងអស់"; }, 1600);
+    };
+    if(navigator.clipboard) navigator.clipboard.writeText(text).then(done, done);
+    else done();
+  };
+
+  /* ---------- chip visual state ---------- */
+  document.querySelectorAll(".chip input").forEach(function(cb){
+    cb.addEventListener("change", function(){
+      cb.closest(".chip").classList.toggle("on", cb.checked);
+    });
+  });
+})();
+</script>
+</body>
+</html>
