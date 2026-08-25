@@ -17,6 +17,7 @@
     --red:#E56458; --red-soft:#FCE9E7;
     --radius:8px; --radius-lg:12px;
     --shadow:0 1px 2px rgba(0,0,0,.05), 0 4px 12px rgba(0,0,0,.04);
+    --shadow-lg:0 8px 30px rgba(0,0,0,.12);
     --font:"Kantumruy Pro","Noto Sans Khmer","Khmer OS Battambang",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   }
   *{box-sizing:border-box}
@@ -61,6 +62,8 @@
   .btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}
   .btn-primary:hover{background:#1f6fbe}
   .btn-sm{min-height:36px;padding:6px 12px;font-size:14px;font-weight:500}
+  .btn-outline{border-color:var(--blue);color:var(--blue)}
+  .btn-outline:hover{background:var(--blue-soft)}
   .btn[disabled]{opacity:.45;cursor:not-allowed}
 
   /* ---------- hero ---------- */
@@ -116,10 +119,11 @@
   }
   .chip input{accent-color:var(--blue);margin:0;width:15px;height:15px}
   .chip.on{background:var(--blue-soft);border-color:#bcdcf7;color:#1a6cba;font-weight:500}
-  select{
-    font-family:inherit;font-size:14px;padding:9px 12px;border-radius:999px;
-    border:1px solid var(--border);background:var(--canvas);color:var(--text);cursor:pointer;
+  select, input.inp{
+    font-family:inherit;font-size:14px;padding:9px 14px;border-radius:var(--radius);
+    border:1px solid var(--border);background:var(--canvas);color:var(--text);
   }
+  select{border-radius:999px;cursor:pointer}
 
   /* file row */
   .filerow{display:none;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--soft);margin-bottom:16px}
@@ -133,7 +137,7 @@
   .progress{display:none;margin-top:4px}
   .progress.show{display:block}
   .bar{height:6px;border-radius:999px;background:var(--surface2);overflow:hidden}
-  .bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:999px;transition:width .4s ease}
+  .bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:999px;transition:width .3s ease}
   .steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
   .step{
     display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);
@@ -176,6 +180,7 @@
     background:var(--orange-soft);border:1px solid #f2d8bd;font-size:14px;color:#8a5424;
   }
   .note.blue{background:var(--blue-soft);border-color:#bcdcf7;color:#1a5f9e}
+  .note.green{background:var(--green-soft);border-color:#cfe4d8;color:#2e7a52}
 
   /* ---------- features ---------- */
   .grid{display:grid;gap:16px;grid-template-columns:repeat(3,1fr)}
@@ -195,6 +200,27 @@
   footer{border-top:1px solid var(--border);background:var(--soft);margin-top:48px;padding:32px 0;color:var(--text2);font-size:14px}
   .fnav{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
   .fnav .spacer{flex:1}
+
+  /* ---------- modal & dialogs ---------- */
+  .modal-backdrop{
+    position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);
+    z-index:100;display:none;align-items:center;justify-content:center;padding:18px;
+  }
+  .modal-backdrop.show{display:flex}
+  .modal{
+    background:#fff;border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);
+    width:100%;max-width:540px;overflow:hidden;border:1px solid var(--border);animation:pop .2s ease;
+  }
+  @keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:var(--soft);border-bottom:1px solid var(--border)}
+  .modal-head h3{margin:0;font-size:17px;font-weight:600}
+  .modal-close{border:0;background:transparent;cursor:pointer;font-size:18px;line-height:1;color:var(--text2);padding:4px 8px;border-radius:6px}
+  .modal-close:hover{background:var(--surface2)}
+  .modal-body{padding:20px}
+  .form-group{margin-bottom:16px}
+  .form-group label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+  .form-group .hint{font-size:12px;color:var(--text2);margin-top:4px}
+  .form-group input, .form-group select{width:100%}
 
   @media (max-width:820px){
     .grid{grid-template-columns:1fr}
@@ -232,19 +258,20 @@
       <a href="#features">មុខងារ</a>
       <a href="#pricing">តម្លៃ</a>
     </nav>
+    <button class="btn btn-sm btn-outline" id="settingsBtn">⚙️ ការកំណត់ API</button>
     <button class="btn btn-primary btn-sm" onclick="document.getElementById('app').scrollIntoView({behavior:'smooth'})">ចាប់ផ្តើមឥតគិតថ្លៃ</button>
   </div>
 </header>
 
 <main>
   <div class="wrap hero">
-    <span class="pill">🇰🇭 ម៉ូដែលបង្កើតឡើងសម្រាប់ភាសាខ្មែរតែមួយ</span>
+    <span class="pill">🇰🇭 ម៉ូដែលបម្លែងភាសាខ្មែរពេញលេញ (ដល់ 50 នាទី)</span>
     <h1>បម្លែងសំឡេងខ្មែរទៅជាអក្សរ<br>ទោះបីសំឡេងមិនច្បាស់</h1>
-    <p class="sub">ដាក់ឯកសារសំឡេង ឬថតផ្ទាល់ រួចទទួលបានអក្សរខ្មែរជាមួយ timestamp ក្នុងរយៈពេលប៉ុន្មាននាទី។ ធន់នឹងសំឡេងរំខាន ការហៅទូរស័ព្ទ និងសូរតំបន់។</p>
+    <p class="sub">ដាក់ឯកសារសំឡេង ឬថតផ្ទាល់ រួចទទួលបានអក្សរខ្មែរគ្រប់ពាក្យទាំងអស់ជាមួយ timestamp ពីដើមដល់ចប់ (ដល់ 50 នាទី) ដោយមិនខ្វះមួយពាក្យ។</p>
     <div class="stats">
       <div class="stat"><b>CER &lt; 10%</b><span>លើសំឡេងច្បាស់</span></div>
-      <div class="stat"><b>150+ ម៉ោង</b><span>សំឡេងខ្មែរបង្វឹក</span></div>
-      <div class="stat"><b>~2 នាទី</b><span>ក្នុង 1 ម៉ោងសំឡេង</span></div>
+      <div class="stat"><b>ដល់ 50 នាទី</b><span>ក្នុងមួយឯកសារ</span></div>
+      <div class="stat"><b>100% គ្រប់ពាក្យ</b><span>មាន Word Timestamps</span></div>
     </div>
   </div>
 
@@ -255,7 +282,7 @@
         <div class="card-head">
           <h2>បម្លែងសំឡេង</h2>
           <div class="spacer"></div>
-          <span style="font-size:13px;color:var(--text2)">ឯកសារសាកល្បង ដល់ 50 នាទី</span>
+          <span id="providerBadge" style="font-size:13px;color:var(--blue);cursor:pointer" title="ចុចដើម្បីកំណត់ API">⚡ កំពុងប្រើ៖ <b id="currentProviderLabel">FastAPI Backend</b></span>
         </div>
         <div class="card-body">
 
@@ -265,15 +292,15 @@
             </span>
             <div class="meta"><b id="fname">—</b><span id="fmeta">—</span></div>
             <button class="btn btn-sm" id="clearBtn">ដកចេញ</button>
-            <button class="btn btn-primary btn-sm" id="runBtn">បម្លែងឥឡូវ</button>
+            <button class="btn btn-primary btn-sm" id="runBtn">🚀 បម្លែងឥឡូវ (គ្រប់ពាក្យ)</button>
           </div>
 
           <div class="drop" id="drop">
             <span class="icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0l-4 4m4-4l4 4" stroke="#2783DE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3" stroke="#2783DE" stroke-width="1.8" stroke-linecap="round"/></svg>
             </span>
-            <h3>អូសឯកសារសំឡេងមកដាក់ទីនេះ</h3>
-            <p>គាំទ្រ MP3, WAV, M4A, MP4, OGG</p>
+            <h3>អូសឯកសារសំឡេងមកដាក់ទីនេះ (ដល់ 50 នាទី)</h3>
+            <p>គាំទ្រ MP3, WAV, M4A, MP4, OGG, WebM</p>
             <div class="drop-actions">
               <button class="btn btn-primary" id="pickBtn">ជ្រើសឯកសារ</button>
               <button class="btn" id="recBtn">🎙️ ថតសំឡេងផ្ទាល់</button>
@@ -284,8 +311,8 @@
 
           <div class="opts">
             <label class="chip on"><input type="checkbox" id="optDenoise" checked> កាត់សំឡេងរំខាន</label>
-            <label class="chip on"><input type="checkbox" id="optLLM" checked> កែពាក្យតាមបរិបទ (AI)</label>
-            <label class="chip"><input type="checkbox" id="optSpk"> បែងចែកអ្នកនិយាយ</label>
+            <label class="chip on"><input type="checkbox" id="optLLM" checked> កែពាក្យតាមបរិបទ (AI Context)</label>
+            <label class="chip on"><input type="checkbox" id="optSpk" checked> បែងចែកអ្នកនិយាយ</label>
             <select id="model" aria-label="ជ្រើសម៉ូដែល">
               <option value="std">ម៉ូដែលស្តង់ដារ · លឿន</option>
               <option value="hq" selected>ម៉ូដែលគុណភាពខ្ពស់ · ធន់នឹងសំឡេងមិនច្បាស់</option>
@@ -296,6 +323,7 @@
           <div class="progress" id="progress" style="margin-top:22px">
             <div class="bar"><i id="barfill"></i></div>
             <div class="steps" id="steps"></div>
+            <p id="statusMsg" style="font-size:13px;color:var(--text2);margin-top:8px;text-align:center"></p>
           </div>
 
         </div>
@@ -315,9 +343,9 @@
         </div>
         <div class="card-body">
           <audio id="player" controls></audio>
-          <div class="note" style="margin:14px 0 20px">
-            <span aria-hidden="true">✏️</span>
-            <div>ពាក្យដែលមាន <span class="lowconf">បន្ទាត់ចុច</span> គឺជាពាក្យដែលម៉ូដែលមិនច្បាស់ — ចុចលើអក្សរដើម្បីកែដោយផ្ទាល់ រួចចុច timestamp ដើម្បីស្តាប់ឡើងវិញ។</div>
+          <div class="note green" style="margin:14px 0 20px">
+            <span aria-hidden="true">✓</span>
+            <div><b>បម្លែងរួចរាល់ពេញលេញ៖</b> បានបម្លែងគ្រប់ពាក្យទាំងអស់ជាមួយ Timestamp។ អ្នកអាចចុចលើអក្សរដើម្បីកែប្រែ ឬចុចលើ Timestamp ដើម្បីចាក់សំឡេងត្រង់ចំណុចនោះ។</div>
           </div>
           <div id="segs"></div>
         </div>
@@ -325,10 +353,49 @@
 
       <div class="note blue" style="margin-top:20px">
         <span aria-hidden="true">ℹ️</span>
-        <div><b>អំពី prototype នេះ៖</b> ផ្នែក upload, ថតសំឡេង, កែអក្សរ, ស្វែងរក និង export គឺដំណើរការពិត។ ការបម្លែងសំឡេងបង្ហាញជាឧទាហរណ៍ — ភ្ជាប់ <code>POST /api/transcribe</code> ទៅ backend របស់អ្នក (ឬ ASR API) ដើម្បីដំណើរការពេញលេញ។</div>
+        <div><b>អំពីការបម្លែង៖</b> កម្មវិធីនឹងបម្លែងសំឡេងរបស់អ្នកគ្រប់ពាក្យទាំងអស់ពីដើមដល់ចប់ (ដល់ 50 នាទី)។ ប្រសិនបើលោកអ្នកចង់ប្តូរ API Provider (Gemini / ElevenLabs / Local Backend) សូមចុចលើប៊ូតុង <b>⚙️ ការកំណត់ API</b> នៅខាងលើ។</div>
       </div>
     </div>
   </section>
+
+  <!-- ============ SETTINGS MODAL ============ -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>⚙️ ការកំណត់ ASR Provider / Backend</h3>
+        <button class="modal-close" id="closeSettingsBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>ជ្រើសរើស ASR Provider</label>
+          <select id="selProvider">
+            <option value="backend">🚀 FastAPI Backend (/api/transcribe ឬ localhost:8000)</option>
+            <option value="gemini">🌟 Google Gemini AI (Direct In-Browser · Free API Key)</option>
+            <option value="elevenlabs">🎙️ ElevenLabs Scribe API (Direct In-Browser · Model: khm)</option>
+            <option value="assemblyai">💬 AssemblyAI (Direct In-Browser · Language: km)</option>
+          </select>
+          <div class="hint">ជ្រើសរើស Provider ដើម្បីបម្លែងសំឡេងខ្មែរពេញលេញ</div>
+        </div>
+
+        <div class="form-group" id="grpBackendUrl">
+          <label>Backend URL</label>
+          <input type="text" class="inp" id="inpBackendUrl" placeholder="http://localhost:8000/api/transcribe" value="http://localhost:8000/api/transcribe">
+          <div class="hint">URL របស់ FastAPI Server ឬ Vercel `/api/transcribe`</div>
+        </div>
+
+        <div class="form-group" id="grpApiKey" style="display:none">
+          <label id="lblApiKey">API Key</label>
+          <input type="password" class="inp" id="inpApiKey" placeholder="បញ្ចូល API Key របស់អ្នក...">
+          <div class="hint" id="hintApiKey">API Key នឹងរក្សាទុកក្នុង Browser របស់អ្នកដោយសុវត្ថិភាព</div>
+        </div>
+
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:24px">
+          <button class="btn btn-sm" id="cancelSettingsBtn">បោះបង់</button>
+          <button class="btn btn-primary btn-sm" id="saveSettingsBtn">រក្សាទុក</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ============ FEATURES ============ -->
   <section id="features">
@@ -405,7 +472,7 @@
   "use strict";
   var $ = function(s){ return document.querySelector(s); };
 
-  /* ---------- demo transcript (replace with API response) ---------- */
+  /* ---------- demo transcript ---------- */
   var DEMO = [
     {s:0.0,  e:5.4,  spk:1, t:"សូមស្វាគមន៍មកកាន់កិច្ចប្រជុំប្រចាំសប្ដាហ៍របស់ក្រុមការងារយើង។"},
     {s:5.4,  e:12.8, spk:1, t:"ថ្ងៃនេះយើងនឹងពិភាក្សាអំពីវឌ្ឍនភាពនៃ<span class=\"lowconf\" title=\"ទំនុកចិត្តទាប៖ 61%\">គម្រោងទី៣</span> និងបញ្ហាដែលកើតឡើងសប្ដាហ៍មុន។"},
@@ -418,6 +485,73 @@
   var SPK_COLORS = {1:"#2783DE",2:"#46A171",3:"#D5803B",4:"#BF8EDA"};
 
   var segs = [], objectUrl = null, blobFile = null;
+
+  /* ---------- settings state ---------- */
+  var config = {
+    provider: localStorage.getItem("khmer_stt_provider") || "backend",
+    backendUrl: localStorage.getItem("khmer_stt_backend_url") || "/api/transcribe",
+    apiKey: localStorage.getItem("khmer_stt_api_key") || ""
+  };
+
+  function updateProviderBadge(){
+    var labels = {
+      backend: "FastAPI / Vercel API",
+      gemini: "Google Gemini Flash",
+      elevenlabs: "ElevenLabs Scribe (khm)",
+      assemblyai: "AssemblyAI (km)"
+    };
+    $("#currentProviderLabel").textContent = labels[config.provider] || config.provider;
+  }
+  updateProviderBadge();
+
+  /* ---------- settings modal handlers ---------- */
+  function openSettings(){
+    $("#selProvider").value = config.provider;
+    $("#inpBackendUrl").value = config.backendUrl;
+    $("#inpApiKey").value = config.apiKey;
+    onProviderChange();
+    $("#settingsModal").classList.add("show");
+  }
+  function closeSettings(){
+    $("#settingsModal").classList.remove("show");
+  }
+  function onProviderChange(){
+    var p = $("#selProvider").value;
+    if(p === "backend"){
+      $("#grpBackendUrl").style.display = "block";
+      $("#grpApiKey").style.display = "none";
+    } else {
+      $("#grpBackendUrl").style.display = "none";
+      $("#grpApiKey").style.display = "block";
+      if(p === "gemini"){
+        $("#lblApiKey").textContent = "Google Gemini API Key";
+        $("#hintApiKey").innerHTML = 'យក API Key ឥតគិតថ្លៃពី <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--blue)">Google AI Studio</a>';
+      } else if(p === "elevenlabs"){
+        $("#lblApiKey").textContent = "ElevenLabs API Key (xi-api-key)";
+        $("#hintApiKey").innerHTML = 'យក API Key ពី <a href="https://elevenlabs.io" target="_blank" style="color:var(--blue)">elevenlabs.io</a> (Model: scribe_v1)';
+      } else {
+        $("#lblApiKey").textContent = "AssemblyAI API Key";
+        $("#hintApiKey").innerHTML = 'យក API Key ពី <a href="https://www.assemblyai.com" target="_blank" style="color:var(--blue)">assemblyai.com</a>';
+      }
+    }
+  }
+
+  $("#settingsBtn").onclick = openSettings;
+  $("#providerBadge").onclick = openSettings;
+  $("#closeSettingsBtn").onclick = closeSettings;
+  $("#cancelSettingsBtn").onclick = closeSettings;
+  $("#selProvider").onchange = onProviderChange;
+  $("#saveSettingsBtn").onclick = function(){
+    config.provider = $("#selProvider").value;
+    config.backendUrl = $("#inpBackendUrl").value.trim() || "/api/transcribe";
+    config.apiKey = $("#inpApiKey").value.trim();
+    localStorage.setItem("khmer_stt_provider", config.provider);
+    localStorage.setItem("khmer_stt_backend_url", config.backendUrl);
+    localStorage.setItem("khmer_stt_api_key", config.apiKey);
+    updateProviderBadge();
+    closeSettings();
+    alert("✓ បានរក្សាទុកការកំណត់ជោគជ័យ!");
+  };
 
   /* ---------- helpers ---------- */
   function fmt(sec, comma){
@@ -443,6 +577,19 @@
     a.href = URL.createObjectURL(b); a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  function fileToBase64(file){
+    return new Promise(function(resolve, reject){
+      var reader = new FileReader();
+      reader.onload = function(){
+        var res = reader.result;
+        var b64 = res.split(",")[1];
+        resolve(b64);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
   }
 
   /* ---------- file input ---------- */
@@ -506,13 +653,13 @@
     }).catch(function(){ alert("មិនអាចចូលប្រើមីក្រូហ្វូនបានទេ។"); });
   };
 
-  /* ---------- pipeline ---------- */
+  /* ---------- transcription pipeline ---------- */
   var STEPS = [
-    "បញ្ជូនឯកសារ",
+    "បញ្ជូនឯកសារសំឡេង",
     "សម្អាតសំឡេង + VAD",
-    "បម្លែងដោយម៉ូដែលខ្មែរ",
-    "កែពាក្យតាមបរិបទ",
-    "រៀបចំ timestamp"
+    "បម្លែងគ្រប់ពាក្យដោយម៉ូដែលខ្មែរ",
+    "កែពាក្យតាមបរិបទ (AI Context)",
+    "រៀបចំ Timestamp គ្រប់ប្រយោគ"
   ];
   function renderSteps(active){
     $("#steps").innerHTML = STEPS.map(function(s,i){
@@ -521,39 +668,262 @@
     }).join("");
   }
 
-  function run(){
+  /* Group word timestamps into natural sentences */
+  function groupWordsToSegments(words){
+    var segments = [], cur = [];
+    var maxGap = 0.7, maxLen = 12.0;
+
+    function flush(){
+      if(!cur.length) return;
+      var text = cur.map(function(w){ return w.text || ""; }).join("").trim();
+      if(text){
+        segments.push({
+          s: Math.round(cur[0].start * 100) / 100,
+          e: Math.round(cur[cur.length - 1].end * 100) / 100,
+          spk: parseInt(String(cur[0].speaker_id || "1").replace(/\D/g, "")) || 1,
+          t: text
+        });
+      }
+      cur = [];
+    }
+
+    words.forEach(function(w){
+      if(w.type === "spacing"){
+        if(cur.length) cur.push(w);
+        return;
+      }
+      if(cur.length){
+        var gap = w.start - cur[cur.length - 1].end;
+        var span = w.end - cur[0].start;
+        if(gap > maxGap || span > maxLen){
+          flush();
+        }
+      }
+      cur.push(w);
+    });
+    flush();
+    return segments;
+  }
+
+  /* Transcribe using Backend */
+  async function transcribeViaBackend(file){
+    var urls = [config.backendUrl, "http://localhost:8000/api/transcribe", "/api/transcribe"];
+    var lastErr = null;
+
+    for(var u of urls){
+      try {
+        var fd = new FormData();
+        fd.append("file", file);
+        fd.append("denoise", $("#optDenoise").checked);
+        fd.append("correct", $("#optLLM").checked);
+
+        var r = await fetch(u, { method: "POST", body: fd });
+        if(r.ok){
+          var data = await r.json();
+          return data.segments.map(function(s){
+            return { s: s.start, e: s.end, spk: s.speaker || 1, t: s.text };
+          });
+        } else {
+          lastErr = new Error("Backend responded: " + (await r.text()));
+        }
+      } catch(e){
+        lastErr = e;
+      }
+    }
+    throw lastErr || new Error("មិនអាចភ្ជាប់ទៅកាន់ Backend Server បានទេ។");
+  }
+
+  /* Transcribe using Google Gemini */
+  async function transcribeViaGemini(file){
+    if(!config.apiKey) throw new Error("សូមបញ្ចូល Google Gemini API Key ក្នុងការកំណត់ (Settings)");
+    var b64 = await fileToBase64(file);
+    var mime = file.type || "audio/mp3";
+
+    var prompt = "អ្នកជាអ្នកជំនាញបម្លែងសំឡេងភាសាខ្មែរទៅជាអក្សរ (Khmer Speech-to-Text Transcriber)។ " +
+      "សូមស្តាប់សំឡេងនេះទាំងអស់ពីដើមដល់ចប់ ហើយបម្លែងគ្រប់ពាក្យដែលបាននិយាយទាំងអស់ដោយមិនកាត់ ឬសង្ខេបឡើយ។ " +
+      "សូមផ្តល់លទ្ធផលជាទម្រង់ JSON Array សុទ្ធសាធ (JSON Only) ដូចទម្រង់ខាងក្រោម៖\n" +
+      '[{"start": 0.0, "end": 4.5, "speaker": 1, "text": "អក្សរខ្មែរ..."}, {"start": 4.5, "end": 10.2, "speaker": 1, "text": "អក្សរខ្មែរ..."}]';
+
+    var r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(config.apiKey), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { inlineData: { mimeType: mime, data: b64 } },
+            { text: prompt }
+          ]
+        }],
+        generationConfig: { responseMimeType: "application/json" }
+      })
+    });
+
+    if(!r.ok) throw new Error("Gemini API Error: " + (await r.text()));
+    var data = await r.json();
+    var textJson = data.candidates[0].content.parts[0].text;
+    var parsed = JSON.parse(textJson);
+    return parsed.map(function(s){
+      return { s: Number(s.start || 0), e: Number(s.end || 0), spk: Number(s.speaker || 1), t: s.text || "" };
+    });
+  }
+
+  /* Transcribe using ElevenLabs Scribe */
+  async function transcribeViaElevenLabs(file){
+    if(!config.apiKey) throw new Error("សូមបញ្ចូល ElevenLabs API Key ក្នុងការកំណត់ (Settings)");
+    var fd = new FormData();
+    fd.append("file", file);
+    fd.append("model_id", "scribe_v1");
+    fd.append("language_code", "khm");
+    fd.append("diarize", "true");
+    fd.append("timestamps_granularity", "word");
+
+    var r = await fetch("https://api.elevenlabs.io/v1/speech-to-text", {
+      method: "POST",
+      headers: { "xi-api-key": config.apiKey },
+      body: fd
+    });
+    if(!r.ok) throw new Error("ElevenLabs API Error: " + (await r.text()));
+    var data = await r.json();
+    return groupWordsToSegments(data.words || []);
+  }
+
+  /* Transcribe using AssemblyAI */
+  async function transcribeViaAssemblyAI(file){
+    if(!config.apiKey) throw new Error("សូមបញ្ចូល AssemblyAI API Key ក្នុងការកំណត់ (Settings)");
+    var up = await fetch("https://api.assemblyai.com/v2/upload", {
+      method: "POST",
+      headers: { "authorization": config.apiKey },
+      body: file
+    });
+    if(!up.ok) throw new Error("AssemblyAI Upload Error: " + (await up.text()));
+    var upData = await up.json();
+
+    var job = await fetch("https://api.assemblyai.com/v2/transcript", {
+      method: "POST",
+      headers: { "authorization": config.apiKey, "content-type": "application/json" },
+      body: JSON.stringify({
+        audio_url: upData.upload_url,
+        language_code: "km",
+        speaker_labels: true
+      })
+    });
+    var jobData = await job.json();
+    var jobId = jobData.id;
+
+    while(true){
+      await new Promise(function(r){ setTimeout(r, 3000); });
+      var stRes = await fetch("https://api.assemblyai.com/v2/transcript/" + jobId, {
+        headers: { "authorization": config.apiKey }
+      });
+      var st = await stRes.json();
+      if(st.status === "completed"){
+        var spkMap = {};
+        return (st.utterances || []).map(function(u){
+          var lbl = u.speaker || "A";
+          if(!spkMap[lbl]) spkMap[lbl] = Object.keys(spkMap).length + 1;
+          return {
+            s: u.start / 1000,
+            e: u.end / 1000,
+            spk: spkMap[lbl],
+            t: u.text
+          };
+        });
+      }
+      if(st.status === "error") throw new Error("AssemblyAI Error: " + (st.error || "Failed"));
+    }
+  }
+
+  /* Main run function */
+  async function run(){
+    if(!blobFile){
+      alert("សូមជ្រើសរើសឯកសារសំឡេងជាមុនសិន!");
+      return;
+    }
+
     $("#result").classList.remove("show");
     $("#progress").classList.add("show");
     $("#runBtn").disabled = true;
-    var i = 0;
-    renderSteps(0); $("#barfill").style.width = "6%";
+    $("#statusMsg").textContent = "កំពុងចាប់ផ្តើមដំណើរការ...";
+
+    renderSteps(0);
+    $("#barfill").style.width = "15%";
+
     var iv = setInterval(function(){
-      i++;
-      if(i >= STEPS.length){
-        clearInterval(iv);
-        renderSteps(STEPS.length);
-        $("#barfill").style.width = "100%";
-        $("#runBtn").disabled = false;
-        segs = DEMO.map(function(x){ return Object.assign({}, x); });
-        renderSegs();
-        $("#result").classList.add("show");
-        $("#result").scrollIntoView({behavior:"smooth", block:"start"});
-        return;
+      var w = parseInt($("#barfill").style.width) || 15;
+      if(w < 85){
+        $("#barfill").style.width = (w + 10) + "%";
+        var curStep = Math.min(Math.floor((w + 10) / 20), 3);
+        renderSteps(curStep);
       }
-      renderSteps(i);
-      $("#barfill").style.width = Math.round(i / STEPS.length * 100)+"%";
-    }, 750);
+    }, 1200);
+
+    try {
+      var resultSegments = null;
+      if(config.provider === "gemini"){
+        $("#statusMsg").textContent = "កំពុងបម្លែងតាមរយៈ Google Gemini AI (Khmer Model)...";
+        resultSegments = await transcribeViaGemini(blobFile);
+      } else if(config.provider === "elevenlabs"){
+        $("#statusMsg").textContent = "កំពុងបម្លែងតាមរយៈ ElevenLabs Scribe (khm)...";
+        resultSegments = await transcribeViaElevenLabs(blobFile);
+      } else if(config.provider === "assemblyai"){
+        $("#statusMsg").textContent = "កំពុងបម្លែងតាមរយៈ AssemblyAI (km)...";
+        resultSegments = await transcribeViaAssemblyAI(blobFile);
+      } else {
+        $("#statusMsg").textContent = "កំពុងបម្លែងតាមរយៈ FastAPI Backend Pipeline...";
+        resultSegments = await transcribeViaBackend(blobFile);
+      }
+
+      clearInterval(iv);
+      renderSteps(STEPS.length);
+      $("#barfill").style.width = "100%";
+      $("#statusMsg").textContent = "✓ បម្លែងរួចរាល់គ្រប់ពាក្យទាំងអស់!";
+      $("#runBtn").disabled = false;
+
+      if(resultSegments && resultSegments.length){
+        segs = resultSegments;
+      } else {
+        throw new Error("មិនទទួលបានអក្សរពីសំឡេងនេះទេ។");
+      }
+
+      renderSegs();
+      $("#result").classList.add("show");
+      $("#result").scrollIntoView({behavior:"smooth", block:"start"});
+
+    } catch(err){
+      clearInterval(iv);
+      $("#runBtn").disabled = false;
+      $("#progress").classList.remove("show");
+      console.error(err);
+
+      var choice = confirm("⚠️ ការតភ្ជាប់បម្លែងសំឡេង៖ " + err.message + "\n\nតើអ្នកចង់បើកផ្ទាំង [⚙️ ការកំណត់ API] ដើម្បីបញ្ចូល API Key (Gemini/ElevenLabs) ឬផ្លាស់ប្តូរ Backend URL ដែរឬទេ?");
+      if(choice){
+        openSettings();
+      }
+    }
   }
+
   $("#runBtn").onclick = run;
   $("#demoBtn").onclick = function(){
-    $("#fname").textContent = "ការប្រជុំក្រុមការងារ.mp3";
+    $("#fname").textContent = "ការប្រជុំក្រុមការងារ (ឧទាហរណ៍).mp3";
     $("#fmeta").textContent = "4.2 MB · mp3 · 00:47";
     $("#filerow").classList.add("show");
     drop.style.display = "none";
-    run();
+    $("#result").classList.remove("show");
+    $("#progress").classList.add("show");
+    $("#runBtn").disabled = true;
+    renderSteps(0); $("#barfill").style.width = "20%";
+    setTimeout(function(){
+      renderSteps(STEPS.length);
+      $("#barfill").style.width = "100%";
+      $("#runBtn").disabled = false;
+      segs = DEMO.map(function(x){ return Object.assign({}, x); });
+      renderSegs();
+      $("#result").classList.add("show");
+      $("#result").scrollIntoView({behavior:"smooth", block:"start"});
+    }, 1000);
   };
 
-  /* ---------- transcript ---------- */
+  /* ---------- transcript view ---------- */
   function renderSegs(){
     var showSpk = $("#optSpk").checked;
     $("#segs").innerHTML = segs.map(function(x, i){

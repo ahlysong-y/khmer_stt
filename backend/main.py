@@ -118,7 +118,7 @@ def probe_duration(path: Path) -> float:
 async def asr_elevenlabs(wav: Path) -> list[Segment]:
     if not ELEVENLABS_API_KEY:
         raise HTTPException(500, "ELEVENLABS_API_KEY is not set")
-    async with httpx.AsyncClient(timeout=900) as client:
+    async with httpx.AsyncClient(timeout=1800) as client:
         with wav.open("rb") as fh:
             r = await client.post(
                 "https://api.elevenlabs.io/v1/speech-to-text",
@@ -140,7 +140,7 @@ async def asr_assemblyai(wav: Path) -> list[Segment]:
     if not ASSEMBLYAI_API_KEY:
         raise HTTPException(500, "ASSEMBLYAI_API_KEY is not set")
     headers = {"authorization": ASSEMBLYAI_API_KEY}
-    async with httpx.AsyncClient(timeout=900) as client:
+    async with httpx.AsyncClient(timeout=1800) as client:
         up = await client.post(
             "https://api.assemblyai.com/v2/upload",
             headers=headers, content=wav.read_bytes(),
@@ -261,30 +261,36 @@ CORRECTION_PROMPT = (
 async def llm_correct(segments: list[Segment]) -> list[Segment]:
     if not OPENAI_API_KEY or not segments:
         return segments
-    numbered = "\n".join(f"{i}. {s.text}" for i, s in enumerate(segments))
-    async with httpx.AsyncClient(timeout=300) as client:
-        r = await client.post(
-            "https://api.openai.com/v1/chat/completions",
-            headers={"Authorization": f"Bearer {OPENAI_API_KEY}"},
-            json={
-                "model": os.getenv("LLM_MODEL", "gpt-4o-mini"),
-                "temperature": 0,
-                "messages": [
-                    {"role": "system", "content": CORRECTION_PROMPT},
-                    {"role": "user", "content": numbered},
-                ],
-            },
-        )
-    if r.status_code >= 300:
-        return segments  # correction is best-effort, never fatal
-    fixed: dict[int, str] = {}
-    for line in r.json()["choices"][0]["message"]["content"].splitlines():
-        m = re.match(r"\s*(\d+)\.\s*(.+)", line)
-        if m:
-            fixed[int(m.group(1))] = m.group(2).strip()
-    for i, seg in enumerate(segments):
-        if i in fixed and khmer_ratio(fixed[i]) > 0.4:
-            seg.text = fixed[i]
+    batch_size = 30
+    for start_idx in range(0, len(segments), batch_size):
+        batch = segments[start_idx : start_idx + batch_size]
+        numbered = "\n".join(f"{start_idx + i}. {s.text}" for i, s in enumerate(batch))
+        try:
+            async with httpx.AsyncClient(timeout=300) as client:
+                r = await client.post(
+                    "https://api.openai.com/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {OPENAI_API_KEY}"},
+                    json={
+                        "model": os.getenv("LLM_MODEL", "gpt-4o-mini"),
+                        "temperature": 0,
+                        "messages": [
+                            {"role": "system", "content": CORRECTION_PROMPT},
+                            {"role": "user", "content": numbered},
+                        ],
+                    },
+                )
+            if r.status_code < 300:
+                fixed: dict[int, str] = {}
+                for line in r.json()["choices"][0]["message"]["content"].splitlines():
+                    m = re.match(r"\s*(\d+)\.\s*(.+)", line)
+                    if m:
+                        fixed[int(m.group(1))] = m.group(2).strip()
+                for i, seg in enumerate(batch):
+                    idx = start_idx + i
+                    if idx in fixed and khmer_ratio(fixed[idx]) > 0.4:
+                        seg.text = fixed[idx]
+        except Exception:
+            pass  # correction is best-effort
     return segments
 
 
